@@ -3,14 +3,19 @@
   <p class="text-gray-500 mb-8 text-sm dark:text-gray-400">Cabinet du Dr. Neurovibes — Specialiste en neurodivergence faciale</p>
 
   <%= turbo_frame_tag :analysis do %>
-    <div class="overflow-hidden rounded-lg bg-white shadow-sm dark:bg-gray-800/50 dark:shadow-none dark:outline dark:-outline-offset-1 dark:outline-white/10">
-      <div class="px-4 py-5 sm:p-6 text-left prose prose-sm max-w-none dark:prose-invert">
+    <div class="overflow-hidden rounded-2xl bg-white shadow-lg dark:bg-gray-800/50 dark:shadow-none dark:outline dark:-outline-offset-1 dark:outline-white/10">
+      <% if @photo_data_url %>
+        <div class="px-5 pt-6 sm:px-8 sm:pt-8 flex justify-center">
+          <%= image_tag @photo_data_url, class: "max-h-72 rounded-xl shadow-md", alt: "Photo analysee" %>
+        </div>
+      <% end %>
+      <div class="px-5 py-6 sm:p-8 text-left result-card">
         <%= render_markdown(@diagnosis) %>
       </div>
     </div>
 
     <div class="mt-6">
-      <%= link_to "Nouvelle consultation", new_analysis_path,
+      <%= link_to "Recommencer", new_analysis_path,
           data: { turbo_frame: "analysis" },
           class: "rounded-md bg-indigo-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:bg-indigo-500 dark:shadow-none dark:hover:bg-indigo-400 dark:focus-visible:outline-indigo-500",
           style: "min-height: 44px; display: inline-flex; align-items: center;" %>

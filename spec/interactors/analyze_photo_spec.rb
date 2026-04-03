@@ -31,11 +31,11 @@ RSpec.describe AnalyzePhoto do
     expect(mock_chat).to have_received(:ask).with("Analyse cette photo.", with: uploaded_file.tempfile.path)
   end
 
-  it "passes the Dr. Neurovibes system prompt" do
+  it "passes the system prompt with neurodivergence instructions" do
     result
 
     expect(mock_chat).to have_received(:with_instructions).with(
-      a_string_including("Dr. Neurovibes").and(including("neurodivergence"))
+      a_string_including("neurodivergence").and(including("diagnostic"))
     )
   end
 
