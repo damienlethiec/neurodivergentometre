@@ -1,4 +1,6 @@
-class PhotoAnalyzer
+class AnalyzePhoto
+  include Interactor
+
   SYSTEM_PROMPT = <<~PROMPT
     Tu es le Dr. Neurovibes, un psychologue clinicien autoproclamé, spécialiste mondial
     de la "neurodivergence faciale et corporelle" — une discipline totalement fictive
@@ -26,14 +28,18 @@ class PhotoAnalyzer
     Veuillez soumettre une photo appropriée pour votre consultation."
   PROMPT
 
-  def initialize(uploaded_file)
-    @uploaded_file = uploaded_file
-  end
-
   def call
+    if context.photo.blank?
+      context.fail!(error: "Veuillez selectionner une photo.")
+    end
+
     chat = RubyLLM.chat
     chat.with_instructions(SYSTEM_PROMPT)
-    response = chat.ask("Analyse cette photo.", with: @uploaded_file.tempfile.path)
-    response.content
+    response = chat.ask("Analyse cette photo.", with: context.photo.tempfile.path)
+    context.diagnosis = response.content
+  rescue Interactor::Failure
+    raise
+  rescue StandardError
+    context.fail!(error: "Erreur lors de l'analyse. Veuillez reessayer.")
   end
 end

@@ -2,11 +2,13 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build a stateless Rails 8 mobile-first app that analyzes a photo via Claude and returns a humorous "neurodivergence diagnosis."
+**Goal:** Build a stateless Rails 8.1 mobile-first app that analyzes a photo via Claude and returns a humorous "neurodivergence diagnosis."
 
-**Architecture:** Single controller (`AnalysesController`), one service (`PhotoAnalyzer`), no database, no storage. Photo is sent as base64 to Claude via `ruby_llm` gem, result displayed inline via Turbo Frame.
+**Architecture:** Single controller (`AnalysesController`), one interactor (`AnalyzePhoto`), no database, no storage. Photo is sent to Claude via `ruby_llm` gem, result displayed inline via Turbo Frame.
 
-**Tech Stack:** Rails 8 (no AR/AS/AC), Tailwind CSS, Turbo, ruby_llm gem, Anthropic Claude
+**Tech Stack:** Rails 8.1 (no AR/AS/AC), Tailwind CSS v4 (Tailwind UI components), Turbo + Stimulus, ruby_llm gem, interactor gem, RSpec, StandardRB
+
+**Conventions:** See `~/.claude/rules/` — rails.md, rspec.md, hotwire.md, tailwind-ui.md, hotwire-native.md
 
 ---
 
@@ -15,184 +17,156 @@
 ```
 app/
   controllers/
-    analyses_controller.rb          # new (form) + create (call AI, show result)
+    analyses_controller.rb          # new (form) + create (call interactor, show result)
+  interactors/
+    analyze_photo.rb                # interactor wrapping ruby_llm call
   views/
     analyses/
-      new.html.erb                  # photo upload form inside turbo frame
-      create.html.erb               # diagnosis result inside turbo frame
+      new.html.erb                  # photo upload form inside turbo_frame_tag
+      create.html.erb               # diagnosis result inside turbo_frame_tag
     layouts/
-      application.html.erb          # mobile-first layout, max-w-md centered
-  services/
-    photo_analyzer.rb               # encapsulates ruby_llm call
+      application.html.erb          # mobile-first layout, viewport-fit=cover
+  assets/
+    stylesheets/
+      application.css               # spinner CSS for turbo frame loading
 config/
   initializers/
     ruby_llm.rb                     # RubyLLM configuration
   routes.rb                         # root + analyses resources
-test/
-  services/
-    photo_analyzer_test.rb          # unit tests for PhotoAnalyzer
-  controllers/
-    analyses_controller_test.rb     # controller tests
-  integration/
-    analysis_flow_test.rb           # full flow integration test
-Gemfile                             # add ruby_llm
+spec/
+  interactors/
+    analyze_photo_spec.rb           # interactor specs
+  requests/
+    analyses_spec.rb                # request specs for full HTTP flow
+  rails_helper.rb
+  spec_helper.rb
+  fixtures/files/
+    test_photo.jpg                  # minimal JPEG for specs
+Gemfile                             # rails, ruby_llm, interactor, rspec-rails
 ```
 
 ---
 
 ### Task 1: Generate the Rails app
 
-DONE - Rails 8.1 app skeleton already generated and committed.
+DONE - Rails 8.1 app skeleton generated and committed.
 
 ---
 
 ### Task 2: Add ruby_llm gem and configuration
 
-**Files:**
-- Modify: `Gemfile`
-- Create: `config/initializers/ruby_llm.rb`
-
-- [ ] **Step 1: Add the gem to Gemfile**
-
-Add to `Gemfile`:
-
-```ruby
-gem "ruby_llm"
-```
-
-- [ ] **Step 2: Bundle install**
-
-```bash
-bundle install
-```
-
-- [ ] **Step 3: Create the initializer**
-
-Create `config/initializers/ruby_llm.rb`:
-
-```ruby
-RubyLLM.configure do |config|
-  config.anthropic_api_key = ENV.fetch("ANTHROPIC_API_KEY")
-  config.default_model = "claude-sonnet-4-6"
-  config.request_timeout = 120
-end
-```
-
-- [ ] **Step 4: Add ANTHROPIC_API_KEY to .env example**
-
-Create `.env.example`:
-
-```
-ANTHROPIC_API_KEY=your-api-key-here
-```
-
-Add to `.gitignore`:
-
-```
-.env
-```
-
-- [ ] **Step 5: Commit**
-
-```bash
-git add Gemfile Gemfile.lock config/initializers/ruby_llm.rb .env.example .gitignore
-git commit -m "feat: add ruby_llm gem and configuration"
-```
+DONE - ruby_llm gem installed, initializer created, .env.example added.
 
 ---
 
-### Task 3: PhotoAnalyzer service (TDD)
+### Task 3: AnalyzePhoto interactor (TDD)
+
+Replaces the existing `PhotoAnalyzer` PORO with an interactor. Delete `app/services/photo_analyzer.rb` and `test/services/`.
 
 **Files:**
-- Create: `test/services/photo_analyzer_test.rb`
-- Create: `app/services/photo_analyzer.rb`
+- Delete: `app/services/photo_analyzer.rb`
+- Delete: `test/services/photo_analyzer_test.rb`
+- Create: `spec/interactors/analyze_photo_spec.rb`
+- Create: `app/interactors/analyze_photo.rb`
+- Create: `spec/fixtures/files/test_photo.jpg`
 
-- [ ] **Step 1: Write the failing test**
+- [ ] **Step 1: Delete old service and tests**
 
-Create `test/services/photo_analyzer_test.rb`:
-
-```ruby
-require "test_helper"
-
-class PhotoAnalyzerTest < ActiveSupport::TestCase
-  test "calls RubyLLM with image and system prompt and returns content" do
-    mock_response = Minitest::Mock.new
-    mock_response.expect :content, "Diagnostic: Hyperactivite oculaire"
-
-    mock_chat = Minitest::Mock.new
-    mock_chat.expect :with_instructions, mock_chat, [String]
-    mock_chat.expect :ask, mock_response, ["Analyse cette photo."], with: String
-
-    uploaded_file = ActionDispatch::Http::UploadedFile.new(
-      tempfile: File.open(Rails.root.join("test/fixtures/files/test_photo.jpg")),
-      filename: "test_photo.jpg",
-      type: "image/jpeg"
-    )
-
-    RubyLLM.stub :chat, mock_chat do
-      result = PhotoAnalyzer.new(uploaded_file).call
-      assert_equal "Diagnostic: Hyperactivite oculaire", result
-    end
-
-    mock_chat.verify
-    mock_response.verify
-  end
-
-  test "passes the correct system prompt" do
-    captured_instructions = nil
-
-    mock_response = Minitest::Mock.new
-    mock_response.expect :content, "result"
-
-    mock_chat = Object.new
-    mock_chat.define_singleton_method(:with_instructions) do |instructions|
-      captured_instructions = instructions
-      self
-    end
-    mock_chat.define_singleton_method(:ask) do |_prompt, with:|
-      mock_response
-    end
-
-    uploaded_file = ActionDispatch::Http::UploadedFile.new(
-      tempfile: File.open(Rails.root.join("test/fixtures/files/test_photo.jpg")),
-      filename: "test_photo.jpg",
-      type: "image/jpeg"
-    )
-
-    RubyLLM.stub :chat, mock_chat do
-      PhotoAnalyzer.new(uploaded_file).call
-    end
-
-    assert_includes captured_instructions, "Dr. Neurovibes"
-    assert_includes captured_instructions, "neurodivergence"
-  end
-end
+```bash
+rm -rf app/services/ test/
 ```
 
 - [ ] **Step 2: Create test fixture**
 
 ```bash
-mkdir -p test/fixtures/files
-convert -size 100x100 xc:red test/fixtures/files/test_photo.jpg 2>/dev/null || \
-  printf '\xFF\xD8\xFF\xE0' > test/fixtures/files/test_photo.jpg
+mkdir -p spec/fixtures/files
+printf '\xFF\xD8\xFF\xE0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00\xFF\xD9' > spec/fixtures/files/test_photo.jpg
 ```
 
-A minimal JPEG file for testing (content doesn't matter since we mock the API).
+- [ ] **Step 3: Write the failing spec**
 
-- [ ] **Step 3: Run test to verify it fails**
-
-```bash
-bin/rails test test/services/photo_analyzer_test.rb
-```
-
-Expected: `NameError: uninitialized constant PhotoAnalyzer`
-
-- [ ] **Step 4: Write minimal implementation**
-
-Create `app/services/photo_analyzer.rb`:
+Create `spec/interactors/analyze_photo_spec.rb`:
 
 ```ruby
-class PhotoAnalyzer
+require "rails_helper"
+
+RSpec.describe AnalyzePhoto do
+  subject(:result) { described_class.call(photo: uploaded_file) }
+
+  let(:uploaded_file) do
+    ActionDispatch::Http::UploadedFile.new(
+      tempfile: File.open(Rails.root.join("spec/fixtures/files/test_photo.jpg")),
+      filename: "test_photo.jpg",
+      type: "image/jpeg"
+    )
+  end
+
+  let(:mock_chat) { instance_double("RubyLLM::Chat") }
+  let(:mock_response) { instance_double("RubyLLM::Response", content: "Diagnostic: Hyperactivite oculaire") }
+
+  before do
+    allow(RubyLLM).to receive(:chat).and_return(mock_chat)
+    allow(mock_chat).to receive(:with_instructions).and_return(mock_chat)
+    allow(mock_chat).to receive(:ask).and_return(mock_response)
+  end
+
+  it "succeeds and returns the diagnosis" do
+    expect(result).to be_success
+    expect(result.diagnosis).to eq("Diagnostic: Hyperactivite oculaire")
+  end
+
+  it "calls RubyLLM with the photo path" do
+    result
+
+    expect(mock_chat).to have_received(:ask).with("Analyse cette photo.", with: uploaded_file.tempfile.path)
+  end
+
+  it "passes the Dr. Neurovibes system prompt" do
+    result
+
+    expect(mock_chat).to have_received(:with_instructions).with(
+      a_string_including("Dr. Neurovibes").and(including("neurodivergence"))
+    )
+  end
+
+  context "when photo is missing" do
+    subject(:result) { described_class.call(photo: nil) }
+
+    it "fails with an error message" do
+      expect(result).to be_failure
+      expect(result.error).to eq("Veuillez selectionner une photo.")
+    end
+  end
+
+  context "when RubyLLM raises an error" do
+    before do
+      allow(mock_chat).to receive(:ask).and_raise(StandardError, "API error")
+    end
+
+    it "fails with an error message" do
+      expect(result).to be_failure
+      expect(result.error).to eq("Erreur lors de l'analyse. Veuillez reessayer.")
+    end
+  end
+end
+```
+
+- [ ] **Step 4: Run spec to verify it fails**
+
+```bash
+bundle exec rspec spec/interactors/analyze_photo_spec.rb
+```
+
+Expected: `NameError: uninitialized constant AnalyzePhoto`
+
+- [ ] **Step 5: Write the interactor**
+
+Create `app/interactors/analyze_photo.rb`:
+
+```ruby
+class AnalyzePhoto
+  include Interactor
+
   SYSTEM_PROMPT = <<~PROMPT
     Tu es le Dr. Neurovibes, un psychologue clinicien autoproclamé, spécialiste mondial
     de la "neurodivergence faciale et corporelle" — une discipline totalement fictive
@@ -220,104 +194,153 @@ class PhotoAnalyzer
     Veuillez soumettre une photo appropriée pour votre consultation."
   PROMPT
 
-  def initialize(uploaded_file)
-    @uploaded_file = uploaded_file
-  end
-
   def call
+    if context.photo.blank?
+      context.fail!(error: "Veuillez selectionner une photo.")
+    end
+
     chat = RubyLLM.chat
     chat.with_instructions(SYSTEM_PROMPT)
-    response = chat.ask("Analyse cette photo.", with: @uploaded_file.tempfile.path)
-    response.content
+    response = chat.ask("Analyse cette photo.", with: context.photo.tempfile.path)
+    context.diagnosis = response.content
+  rescue StandardError
+    context.fail!(error: "Erreur lors de l'analyse. Veuillez reessayer.")
   end
 end
 ```
 
-- [ ] **Step 5: Run tests to verify they pass**
+- [ ] **Step 6: Run specs to verify they pass**
 
 ```bash
-bin/rails test test/services/photo_analyzer_test.rb
+bundle exec rspec spec/interactors/analyze_photo_spec.rb
 ```
 
-Expected: 2 tests, 0 failures
+Expected: 5 examples, 0 failures
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 7: Commit**
 
 ```bash
-git add app/services/photo_analyzer.rb test/services/photo_analyzer_test.rb test/fixtures/files/
-git commit -m "feat: add PhotoAnalyzer service with TDD"
+git add app/interactors/ spec/interactors/ spec/fixtures/
+git add -u  # stages deletions of app/services/ and test/
+git commit -m "feat: replace PhotoAnalyzer service with AnalyzePhoto interactor"
 ```
 
 ---
 
-### Task 4: AnalysesController (TDD)
+### Task 4: AnalysesController + routes (TDD)
 
 **Files:**
-- Create: `test/controllers/analyses_controller_test.rb`
-- Create: `app/controllers/analyses_controller.rb`
+- Create: `spec/requests/analyses_spec.rb`
+- Modify: `app/controllers/analyses_controller.rb` (overwrite generated stub)
 - Modify: `config/routes.rb`
+- Create: `app/views/analyses/new.html.erb` (minimal, for specs to pass)
+- Create: `app/views/analyses/create.html.erb` (minimal, for specs to pass)
 
-- [ ] **Step 1: Write the failing test**
+- [ ] **Step 1: Write the failing request spec**
 
-Create `test/controllers/analyses_controller_test.rb`:
+Create `spec/requests/analyses_spec.rb`:
 
 ```ruby
-require "test_helper"
+require "rails_helper"
 
-class AnalysesControllerTest < ActionDispatch::IntegrationTest
-  test "GET new renders the upload form" do
-    get new_analysis_path
-    assert_response :success
-    assert_select "input[type=file]"
+RSpec.describe "Analyses" do
+  describe "GET /analyses/new" do
+    subject(:make_request) { get new_analysis_path }
+
+    it "renders the upload form" do
+      make_request
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('type="file"')
+    end
   end
 
-  test "POST create calls PhotoAnalyzer and renders result" do
-    mock_analyzer = Minitest::Mock.new
-    mock_analyzer.expect :call, "Diagnostic: Test Result"
+  describe "POST /analyses" do
+    subject(:make_request) { post analyses_path, params: params }
 
-    photo = fixture_file_upload("test_photo.jpg", "image/jpeg")
+    let(:photo) { fixture_file_upload("test_photo.jpg", "image/jpeg") }
+    let(:interactor_result) { double(success?: true, diagnosis: "Diagnostic: Test Result") }
 
-    PhotoAnalyzer.stub :new, ->(_file) { mock_analyzer } do
-      post analyses_path, params: { photo: photo }
+    context "with a photo" do
+      let(:params) { {photo: photo} }
+
+      before do
+        allow(AnalyzePhoto).to receive(:call).and_return(interactor_result)
+      end
+
+      it "calls the interactor and renders the result" do
+        make_request
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Diagnostic: Test Result")
+        expect(AnalyzePhoto).to have_received(:call).with(photo: an_instance_of(ActionDispatch::Http::UploadedFile))
+      end
     end
 
-    assert_response :success
-    assert_match "Diagnostic: Test Result", response.body
-    mock_analyzer.verify
+    context "without a photo" do
+      let(:params) { {} }
+
+      it "redirects to new with an alert" do
+        make_request
+
+        expect(response).to redirect_to(new_analysis_path)
+        follow_redirect!
+        expect(response.body).to include("Veuillez selectionner une photo")
+      end
+    end
+
+    context "when the interactor fails" do
+      let(:params) { {photo: photo} }
+      let(:interactor_result) { double(success?: false, error: "Erreur lors de l'analyse.") }
+
+      before do
+        allow(AnalyzePhoto).to receive(:call).and_return(interactor_result)
+      end
+
+      it "redirects to new with the error" do
+        make_request
+
+        expect(response).to redirect_to(new_analysis_path)
+        follow_redirect!
+        expect(response.body).to include("Erreur lors de l'analyse.")
+      end
+    end
   end
 
-  test "POST create without photo redirects to new with alert" do
-    post analyses_path, params: {}
-    assert_redirected_to new_analysis_path
-    assert_equal "Veuillez selectionner une photo.", flash[:alert]
+  describe "GET /" do
+    it "routes to analyses#new" do
+      get root_path
+
+      expect(response).to have_http_status(:ok)
+    end
   end
 end
 ```
 
 - [ ] **Step 2: Set up routes**
 
-Replace the content of `config/routes.rb`:
+Replace `config/routes.rb`:
 
 ```ruby
 Rails.application.routes.draw do
   root "analyses#new"
-  resources :analyses, only: [ :new, :create ]
+  resources :analyses, only: %i[new create]
 
   get "up" => "rails/health#show", as: :rails_health_check
 end
 ```
 
-- [ ] **Step 3: Run test to verify it fails**
+- [ ] **Step 3: Run spec to verify it fails**
 
 ```bash
-bin/rails test test/controllers/analyses_controller_test.rb
+bundle exec rspec spec/requests/analyses_spec.rb
 ```
 
-Expected: `ActionController::RoutingError` or missing template
+Expected: routing or template errors
 
-- [ ] **Step 4: Write minimal controller**
+- [ ] **Step 4: Write the controller**
 
-Create `app/controllers/analyses_controller.rb`:
+Overwrite `app/controllers/analyses_controller.rb`:
 
 ```ruby
 class AnalysesController < ApplicationController
@@ -325,55 +348,64 @@ class AnalysesController < ApplicationController
   end
 
   def create
-    photo = params[:photo]
-
-    if photo.blank?
+    if params[:photo].blank?
       redirect_to new_analysis_path, alert: "Veuillez selectionner une photo."
       return
     end
 
-    @result = PhotoAnalyzer.new(photo).call
+    result = AnalyzePhoto.call(photo: params[:photo])
+
+    if result.success?
+      @diagnosis = result.diagnosis
+    else
+      redirect_to new_analysis_path, alert: result.error
+    end
   end
 end
 ```
 
-- [ ] **Step 5: Create minimal views (just enough for tests to pass)**
+- [ ] **Step 5: Create minimal views**
 
 Create `app/views/analyses/new.html.erb`:
 
 ```erb
-<input type="file" name="photo">
+<%= form_with url: analyses_path, method: :post, multipart: true do %>
+  <input type="file" name="photo" id="photo">
+<% end %>
 ```
 
 Create `app/views/analyses/create.html.erb`:
 
 ```erb
-<%= @result %>
+<%= @diagnosis %>
 ```
 
-- [ ] **Step 6: Run tests to verify they pass**
+- [ ] **Step 6: Run specs to verify they pass**
 
 ```bash
-bin/rails test test/controllers/analyses_controller_test.rb
+bundle exec rspec spec/requests/analyses_spec.rb
 ```
 
-Expected: 3 tests, 0 failures
+Expected: 4 examples, 0 failures
 
 - [ ] **Step 7: Commit**
 
 ```bash
-git add app/controllers/analyses_controller.rb app/views/analyses/ test/controllers/ config/routes.rb
-git commit -m "feat: add AnalysesController with routes and TDD"
+git add app/controllers/analyses_controller.rb app/views/analyses/ config/routes.rb spec/requests/
+git commit -m "feat: add AnalysesController with request specs"
 ```
 
 ---
 
-### Task 5: Views and layout (mobile-first design)
+### Task 5: Views and layout (Tailwind UI + Hotwire)
+
+Uses Tailwind UI v4 components. Uses `turbo_frame_tag` (not raw `<turbo-frame>`). Touch targets minimum 44x44px. `viewport-fit=cover` for Hotwire Native readiness.
 
 **Files:**
 - Modify: `app/views/layouts/application.html.erb`
 - Modify: `app/views/analyses/new.html.erb`
 - Modify: `app/views/analyses/create.html.erb`
+- Modify: `app/assets/stylesheets/application.css`
 
 - [ ] **Step 1: Update layout for mobile-first**
 
@@ -384,7 +416,7 @@ Modify `app/views/layouts/application.html.erb`:
 <html>
   <head>
     <title>Neurodivergentometre</title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%= stylesheet_link_tag "tailwind", "inter-font", "data-turbo-track": "reload" %>
@@ -392,11 +424,11 @@ Modify `app/views/layouts/application.html.erb`:
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="bg-gray-50 min-h-screen flex items-center justify-center p-4">
+  <body class="bg-gray-50 min-h-screen flex items-center justify-center p-4 dark:bg-gray-900">
     <div class="w-full max-w-md">
       <% if flash[:alert] %>
-        <div class="mb-4 p-3 bg-red-100 text-red-700 rounded-lg text-sm text-center">
-          <%= flash[:alert] %>
+        <div class="mb-4 border-l-4 border-red-400 bg-red-50 p-4 dark:border-red-500 dark:bg-red-500/10">
+          <p class="text-sm text-red-700 dark:text-red-300"><%= flash[:alert] %></p>
         </div>
       <% end %>
       <%= yield %>
@@ -411,20 +443,20 @@ Replace `app/views/analyses/new.html.erb`:
 
 ```erb
 <div class="text-center">
-  <h1 class="text-3xl font-bold text-gray-900 mb-2">Neurodivergentometre</h1>
-  <p class="text-gray-500 mb-8 text-sm">Cabinet du Dr. Neurovibes - Specialiste en neurodivergence faciale</p>
+  <h1 class="text-3xl font-bold text-gray-900 mb-2 dark:text-white">Neurodivergentometre</h1>
+  <p class="text-gray-500 mb-8 text-sm dark:text-gray-400">Cabinet du Dr. Neurovibes — Specialiste en neurodivergence faciale</p>
 
-  <turbo-frame id="analysis">
+  <%= turbo_frame_tag :analysis do %>
     <%= form_with url: analyses_path, method: :post, multipart: true,
-        data: { turbo_frame: "analysis" } do |f| %>
-      <label for="photo" class="block cursor-pointer bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-4 px-6 rounded-xl text-lg transition-colors">
+        data: { turbo_frame: "analysis" } do %>
+      <label for="photo" class="block cursor-pointer rounded-md bg-indigo-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:bg-indigo-500 dark:shadow-none dark:hover:bg-indigo-400 dark:focus-visible:outline-indigo-500" style="min-height: 44px; display: flex; align-items: center; justify-content: center;">
         Prenez une photo
       </label>
       <input type="file" name="photo" id="photo" accept="image/*" capture="environment"
              class="hidden"
              onchange="this.form.requestSubmit()">
     <% end %>
-  </turbo-frame>
+  <% end %>
 </div>
 ```
 
@@ -434,26 +466,27 @@ Replace `app/views/analyses/create.html.erb`:
 
 ```erb
 <div class="text-center">
-  <h1 class="text-3xl font-bold text-gray-900 mb-2">Neurodivergentometre</h1>
-  <p class="text-gray-500 mb-8 text-sm">Cabinet du Dr. Neurovibes - Specialiste en neurodivergence faciale</p>
+  <h1 class="text-3xl font-bold text-gray-900 mb-2 dark:text-white">Neurodivergentometre</h1>
+  <p class="text-gray-500 mb-8 text-sm dark:text-gray-400">Cabinet du Dr. Neurovibes — Specialiste en neurodivergence faciale</p>
 
-  <turbo-frame id="analysis">
-    <div class="bg-white rounded-2xl shadow-lg p-6 text-left prose prose-sm max-w-none">
-      <%= simple_format(@result) %>
+  <%= turbo_frame_tag :analysis do %>
+    <div class="overflow-hidden rounded-lg bg-white shadow-sm dark:bg-gray-800/50 dark:shadow-none dark:outline dark:-outline-offset-1 dark:outline-white/10">
+      <div class="px-4 py-5 sm:p-6 text-left prose prose-sm max-w-none dark:prose-invert">
+        <%= simple_format(@diagnosis) %>
+      </div>
     </div>
 
     <div class="mt-6">
       <%= link_to "Nouvelle consultation", new_analysis_path,
           data: { turbo_frame: "analysis" },
-          class: "inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors" %>
+          class: "rounded-md bg-indigo-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:bg-indigo-500 dark:shadow-none dark:hover:bg-indigo-400 dark:focus-visible:outline-indigo-500",
+          style: "min-height: 44px; display: inline-flex; align-items: center;" %>
     </div>
-  </turbo-frame>
+  <% end %>
 </div>
 ```
 
 - [ ] **Step 4: Add Turbo Frame loading spinner**
-
-The Turbo Frame `analysis` automatically gets an `aria-busy="true"` attribute while loading. Add CSS to show a spinner during loading.
 
 Add to `app/assets/stylesheets/application.css`:
 
@@ -468,7 +501,7 @@ turbo-frame[aria-busy="true"]::after {
   justify-content: center;
   align-items: center;
   min-height: 200px;
-  font-size: 1rem;
+  font-size: 0.875rem;
   color: #6b7280;
   animation: pulse 2s ease-in-out infinite;
 }
@@ -479,98 +512,54 @@ turbo-frame[aria-busy="true"]::after {
 }
 ```
 
-- [ ] **Step 5: Verify visually**
+- [ ] **Step 5: Run all specs**
 
 ```bash
-bin/rails server -p 3000
+bundle exec rspec
 ```
 
-Open http://localhost:3000 in a mobile-sized browser window. Verify:
-- Title and subtitle appear centered
-- "Prenez une photo" button is visible and styled
-- Clicking it opens the file picker / camera
+Expected: all specs pass
 
-- [ ] **Step 6: Run all tests**
+- [ ] **Step 6: Run StandardRB**
 
 ```bash
-bin/rails test
+bundle exec standardrb --fix
 ```
-
-Expected: all tests pass (the controller tests still work because `assert_select "input[type=file]"` matches the hidden input)
 
 - [ ] **Step 7: Commit**
 
 ```bash
 git add app/views/ app/assets/stylesheets/application.css
-git commit -m "feat: add mobile-first views with Turbo Frame and spinner"
+git commit -m "feat: add mobile-first views with Tailwind UI and Turbo Frame"
 ```
 
 ---
 
-### Task 6: Integration test
+### Task 6: Final cleanup and commit
 
 **Files:**
-- Create: `test/integration/analysis_flow_test.rb`
+- Modify: `CLAUDE.md`
+- Modify: `docs/superpowers/specs/2026-04-03-neurodivergentometre-design.md`
 
-- [ ] **Step 1: Write integration test**
+- [ ] **Step 1: Update CLAUDE.md to reflect interactor pattern**
 
-Create `test/integration/analysis_flow_test.rb`:
-
-```ruby
-require "test_helper"
-
-class AnalysisFlowTest < ActionDispatch::IntegrationTest
-  test "full analysis flow: upload photo and see result" do
-    mock_analyzer = Minitest::Mock.new
-    mock_analyzer.expect :call, "🏷️ **Diagnostic** : Hyperactivite oculaire\n📊 **Score** : 8/10"
-
-    photo = fixture_file_upload("test_photo.jpg", "image/jpeg")
-
-    PhotoAnalyzer.stub :new, ->(_file) { mock_analyzer } do
-      post analyses_path, params: { photo: photo }
-    end
-
-    assert_response :success
-    assert_match "Hyperactivite oculaire", response.body
-    assert_match "8/10", response.body
-    mock_analyzer.verify
-  end
-
-  test "submitting without photo shows error" do
-    post analyses_path, params: {}
-    assert_redirected_to new_analysis_path
-    follow_redirect!
-    assert_match "Veuillez selectionner une photo", response.body
-  end
-
-  test "home page renders the form" do
-    get root_path
-    assert_response :success
-    assert_select "label[for=photo]", text: /Prenez une photo/
-    assert_select "turbo-frame#analysis"
-  end
-end
-```
-
-- [ ] **Step 2: Run integration tests**
+- [ ] **Step 2: Run full spec suite**
 
 ```bash
-bin/rails test test/integration/analysis_flow_test.rb
+bundle exec rspec
 ```
 
-Expected: 3 tests, 0 failures
+Expected: all specs pass
 
-- [ ] **Step 3: Run full test suite**
+- [ ] **Step 3: Run StandardRB**
 
 ```bash
-bin/rails test
+bundle exec standardrb --fix
 ```
-
-Expected: all tests pass
 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add test/integration/analysis_flow_test.rb
-git commit -m "test: add integration tests for analysis flow"
+git add -A
+git commit -m "docs: update CLAUDE.md and spec for interactor pattern"
 ```
