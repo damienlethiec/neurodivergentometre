@@ -11,7 +11,7 @@ mise install
 bundle install
 ```
 
-Set `ANTHROPIC_API_KEY` in your environment or `.env` file.
+Set your Anthropic API key in Rails credentials: `bin/rails credentials:edit`
 
 ## Running
 
