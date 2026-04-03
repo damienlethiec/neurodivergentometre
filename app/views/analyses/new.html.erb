@@ -1,0 +1,4 @@
+<%= flash[:alert]&.html_safe %>
+<%= form_with url: analyses_path, method: :post, multipart: true do %>
+  <input type="file" name="photo" id="photo">
+<% end %>
