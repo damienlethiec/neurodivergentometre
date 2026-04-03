@@ -1,6 +1,8 @@
 class AnalyzePhoto
   include Interactor
 
+  SUPPORTED_TYPES = %w[image/jpeg image/png image/gif image/webp].freeze
+
   SYSTEM_PROMPT = <<~PROMPT
     Tu es le Dr. Neurovibes, un psychologue clinicien autoproclamé, spécialiste mondial
     de la "neurodivergence faciale et corporelle" — une discipline totalement fictive
@@ -33,13 +35,25 @@ class AnalyzePhoto
       context.fail!(error: "Veuillez selectionner une photo.")
     end
 
+    image_path = prepare_image(context.photo)
+
     chat = RubyLLM.chat
     chat.with_instructions(SYSTEM_PROMPT)
-    response = chat.ask("Analyse cette photo.", with: context.photo.tempfile.path)
+    response = chat.ask("Analyse cette photo.", with: image_path)
     context.diagnosis = response.content
   rescue Interactor::Failure
     raise
-  rescue StandardError
+  rescue StandardError => e
+    Rails.logger.error("AnalyzePhoto error: #{e.class} - #{e.message}")
     context.fail!(error: "Erreur lors de l'analyse. Veuillez reessayer.")
+  end
+
+  private
+
+  def prepare_image(photo)
+    return photo.tempfile.path if SUPPORTED_TYPES.include?(photo.content_type)
+
+    converted = ImageProcessing::Vips.source(photo.tempfile.path).convert("jpeg").call
+    converted.path
   end
 end

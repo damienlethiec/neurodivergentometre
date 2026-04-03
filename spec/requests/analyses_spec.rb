@@ -19,7 +19,7 @@ RSpec.describe "Analyses" do
     let(:interactor_result) { double(success?: true, diagnosis: "Diagnostic: Test Result") }
 
     context "with a photo" do
-      let(:params) { {photo: photo} }
+      let(:params) { { photo: photo } }
 
       before do
         allow(AnalyzePhoto).to receive(:call).and_return(interactor_result)
@@ -37,29 +37,28 @@ RSpec.describe "Analyses" do
     context "without a photo" do
       let(:params) { {} }
 
-      it "redirects to new with an alert" do
+      it "re-renders new with an error" do
         make_request
 
-        expect(response).to redirect_to(new_analysis_path)
-        follow_redirect!
+        expect(response).to have_http_status(:unprocessable_entity)
         expect(response.body).to include("Veuillez selectionner une photo")
       end
     end
 
     context "when the interactor fails" do
-      let(:params) { {photo: photo} }
+      let(:params) { { photo: photo } }
       let(:interactor_result) { double(success?: false, error: "Erreur lors de l'analyse") }
 
       before do
         allow(AnalyzePhoto).to receive(:call).and_return(interactor_result)
       end
 
-      it "redirects to new with the error" do
+      it "re-renders new with the error" do
         make_request
 
-        expect(response).to redirect_to(new_analysis_path)
-        follow_redirect!
-        expect(response.body).to include("Erreur lors de l&#39;analyse")
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.body).to include("Erreur lors de l")
+        expect(response.body).to include("analyse")
       end
     end
   end

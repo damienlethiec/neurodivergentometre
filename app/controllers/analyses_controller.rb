@@ -4,8 +4,8 @@ class AnalysesController < ApplicationController
 
   def create
     if params[:photo].blank?
-      redirect_to new_analysis_path, alert: "Veuillez selectionner une photo."
-      return
+      @error = "Veuillez selectionner une photo."
+      return render :new, status: :unprocessable_entity
     end
 
     result = AnalyzePhoto.call(photo: params[:photo])
@@ -13,7 +13,8 @@ class AnalysesController < ApplicationController
     if result.success?
       @diagnosis = result.diagnosis
     else
-      redirect_to new_analysis_path, alert: result.error
+      @error = result.error
+      render :new, status: :unprocessable_entity
     end
   end
 end
