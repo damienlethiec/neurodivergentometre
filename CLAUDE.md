@@ -16,24 +16,30 @@ Set `ANTHROPIC_API_KEY` in your environment or `.env` file.
 ## Running
 
 ```bash
-bin/rails server
+bin/dev
 ```
 
 ## Tests
 
 ```bash
-bin/rails test
+bundle exec rspec
+```
+
+## Linting
+
+```bash
+bundle exec standardrb --fix
 ```
 
 ## Architecture
 
 - No database, no Active Record, no file storage
 - Single controller: `AnalysesController` (new/create)
-- Service: `PhotoAnalyzer` encapsulates the ruby_llm API call
-- Views use Turbo Frames for seamless form/result transitions
+- Interactor: `AnalyzePhoto` encapsulates the ruby_llm API call
+- Views use Turbo Frames (`turbo_frame_tag`) for seamless form/result transitions
 - Photos are NOT stored — sent to Claude via ruby_llm, then discarded
 - No authentication, no sessions
-- Mobile-first design with Tailwind CSS
+- Mobile-first design with Tailwind CSS v4 (Tailwind UI components)
 
 ## Version management
 
@@ -42,7 +48,10 @@ bin/rails test
 
 ## Conventions
 
-- TDD: write tests first, then implementation
-- Convention over configuration (The Rails Way)
+- TDD with RSpec (request specs + interactor specs)
+- Business logic in interactors (`interactor` gem)
+- StandardRB for formatting
+- Tailwind UI v4 components from `~/.claude/tailwind-ui/`
+- `turbo_frame_tag` helper (not raw `<turbo-frame>` tags)
 - Conventional commits
 - French for communication, English for code

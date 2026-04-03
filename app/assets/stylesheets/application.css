@@ -8,3 +8,23 @@
  *
  * Consider organizing styles into separate files for maintainability.
  */
+
+turbo-frame[aria-busy="true"] > * {
+  display: none;
+}
+
+turbo-frame[aria-busy="true"]::after {
+  content: "Le Dr. Neurovibes examine votre cas...";
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+  font-size: 0.875rem;
+  color: #6b7280;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}

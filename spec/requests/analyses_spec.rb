@@ -48,7 +48,7 @@ RSpec.describe "Analyses" do
 
     context "when the interactor fails" do
       let(:params) { {photo: photo} }
-      let(:interactor_result) { double(success?: false, error: "Erreur lors de l'analyse.") }
+      let(:interactor_result) { double(success?: false, error: "Erreur lors de l'analyse") }
 
       before do
         allow(AnalyzePhoto).to receive(:call).and_return(interactor_result)
@@ -59,7 +59,7 @@ RSpec.describe "Analyses" do
 
         expect(response).to redirect_to(new_analysis_path)
         follow_redirect!
-        expect(response.body).to include("Erreur lors de l'analyse.")
+        expect(response.body).to include("Erreur lors de l&#39;analyse")
       end
     end
   end
