@@ -5,7 +5,7 @@
   <%= turbo_frame_tag :analysis do %>
     <div class="overflow-hidden rounded-lg bg-white shadow-sm dark:bg-gray-800/50 dark:shadow-none dark:outline dark:-outline-offset-1 dark:outline-white/10">
       <div class="px-4 py-5 sm:p-6 text-left prose prose-sm max-w-none dark:prose-invert">
-        <%= simple_format(@diagnosis) %>
+        <%= render_markdown(@diagnosis) %>
       </div>
     </div>
 
