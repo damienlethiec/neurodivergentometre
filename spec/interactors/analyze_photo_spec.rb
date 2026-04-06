@@ -40,7 +40,7 @@ RSpec.describe AnalyzePhoto do
       ).and(
         including("Exactement 3 bullets")
       ).and(
-        including("EN DERNIER, en gras")
+        including("juste sous le titre, en italique")
       ).and(
         including("PAS de fleche")
       )

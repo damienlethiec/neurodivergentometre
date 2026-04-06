@@ -5,39 +5,40 @@
   </div>
 
   <%= turbo_frame_tag :analysis do %>
-    <div class="glass-card p-6 rounded-2xl mb-6 result-appear" data-controller="visit-counter">
-      <% if @photo_data_url %>
-        <div class="flex justify-center mb-5">
-          <%= image_tag @photo_data_url, class: "max-h-72 rounded-xl shadow-lg ring-1 ring-white/10", alt: t('photo_alt') %>
+    <div class="glass-card rounded-2xl mb-6 result-appear" data-controller="visit-counter">
+      <div class="p-6">
+        <% if @photo_data_url %>
+          <div class="flex justify-center mb-5">
+            <%= image_tag @photo_data_url, class: "max-h-72 rounded-xl shadow-lg ring-1 ring-white/10", alt: t('photo_alt') %>
+          </div>
+        <% end %>
+        <div class="text-left result-card">
+          <%= render_markdown(@diagnosis) %>
         </div>
-      <% end %>
-      <div class="text-left result-card">
-        <%= render_markdown(@diagnosis) %>
+
+        <p class="text-indigo-400/70 text-xs mt-4 hidden" data-visit-counter-target="message">
+          <%= t('hyperfocus_message') %>
+        </p>
       </div>
 
-      <p class="text-indigo-400/70 text-xs mt-4 hidden" data-visit-counter-target="message">
-        <%= t('hyperfocus_message') %>
-      </p>
+      <button type="button"
+              class="share-banner"
+              data-controller="share"
+              data-share-title-value="<%= t('app_name') %>"
+              data-share-text-value="<%= @diagnosis %>"
+              data-action="click->share#share">
+        <span>📤</span>
+        <span><%= t('share.button') %></span>
+      </button>
     </div>
 
-    <div>
+    <div class="mt-6">
       <%= link_to new_analysis_path,
           data: { turbo_frame: "analysis" },
           class: "cta-button inline-flex" do %>
         <span class="cta-icon">🔄</span>
         <%= t('scan_another') %>
       <% end %>
-    </div>
-    <div class="mt-3">
-      <button type="button"
-              class="cta-button inline-flex opacity-70 hover:opacity-100"
-              data-controller="share"
-              data-share-title-value="<%= t('app_name') %>"
-              data-share-text-value="<%= t('share.text') %>"
-              data-action="click->share#share">
-        <span class="cta-icon">📤</span>
-        <%= t('share.button') %>
-      </button>
     </div>
   <% end %>
 </div>

@@ -24,7 +24,6 @@ fr:
 
   share:
     button: "Partager mon diagnostic"
-    text: "Le Dr. Neurovibes m'a diagnostiqué ! Faites le test :"
 
   disclaimers:
     - "*Précision scientifique de 0%. Aucun neurone n'a été maltraité."

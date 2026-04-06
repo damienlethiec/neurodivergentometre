@@ -12,17 +12,17 @@ class AnalyzePhoto
 
     ## [Neurodivergence(s) diagnostiquee(s)]
 
+    *[X.X]% de certitude*
+
     - [emoji] **[Detail physique observe]** : [conclusion directe, exageree, une phrase]
     - [emoji] **[Detail physique observe]** : [conclusion]
     - [emoji] **[Detail physique observe]** : [conclusion]
-
-    **[X.X]% de certitude**
 
     Regles :
     - Diagnostique 1 a 3 neurodivergences parmi : spectre autistique, TDAH, HPI, hypersensibilite, synesthesie.
     - Exactement 3 bullets. Chaque bullet commence par un emoji pertinent et fun, puis le detail physique en gras, puis " : " puis la conclusion. PAS de fleche. UNE phrase max par bullet. Court et percutant.
     - RIEN d'autre. Pas de paragraphe supplementaire, pas d'intro, pas de conclusion, pas de disclaimer, pas de signature, pas de phrase de synthese.
-    - Le pourcentage est toujours absurdement precis (genre 94.7%, 87.2%, 91.3%). Il apparait EN DERNIER, en gras.
+    - Le pourcentage est toujours absurdement precis (genre 94.7%, 87.2%, 91.3%). Il apparait juste sous le titre, en italique.
     - Les neurodivergences dans le titre sont separees par " + " si plusieurs.
 
     Si l'image ne contient ni visage ni corps (humain ou animal), reponds juste :

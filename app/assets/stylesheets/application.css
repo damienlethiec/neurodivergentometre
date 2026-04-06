@@ -99,6 +99,34 @@
   transform: translateY(0);
 }
 
+/* === Share banner === */
+.share-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.875rem;
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 0 0 1rem 1rem;
+  background: rgba(99, 102, 241, 0.08);
+  color: #a5b4fc;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.share-banner:hover {
+  background: rgba(99, 102, 241, 0.15);
+  color: #c7d2fe;
+}
+
+.share-banner:active {
+  background: rgba(99, 102, 241, 0.2);
+}
+
 .cta-icon {
   font-size: 1.25rem;
 }
@@ -216,27 +244,27 @@
 
 /* Result card styling */
 .result-card h2 {
-  font-size: 1.5rem;
+  font-size: 1.75rem;
   font-weight: 800;
   line-height: 1.2;
   color: #e0e7ff;
-  margin: 0 0 0.5rem 0;
+  margin: 0 0 0.25rem 0;
+}
+
+.result-card > h2 + p {
+  margin: 0 0 1.25rem 0;
+}
+
+.result-card > h2 + p em {
+  font-style: normal;
+  color: #818cf8;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.025em;
 }
 
 .result-card p {
   color: #c7d2fe;
-}
-
-.result-card > p:last-of-type strong {
-  display: inline-block;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
-  color: white;
-  font-size: 1.5rem;
-  font-weight: 700;
-  padding: 0.375rem 1rem;
-  border-radius: 9999px;
-  margin: 1.25rem 0 0.25rem 0;
-  box-shadow: 0 2px 12px rgba(99, 102, 241, 0.4);
 }
 
 .result-card ul {

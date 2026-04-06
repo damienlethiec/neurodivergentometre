@@ -10,17 +10,17 @@ class AnalyzeQuiz
 
     ## [Neurodivergence(s) diagnostiquee(s)]
 
+    *[X.X]% de certitude*
+
     - [emoji] **[Pattern de reponse observe]** : [conclusion directe, exageree, une phrase]
     - [emoji] **[Pattern de reponse observe]** : [conclusion]
     - [emoji] **[Pattern de reponse observe]** : [conclusion]
-
-    **[X.X]% de certitude**
 
     Regles :
     - Diagnostique 1 a 3 neurodivergences parmi : spectre autistique, TDAH, HPI, hypersensibilite, synesthesie.
     - Exactement 3 bullets. Chaque bullet commence par un emoji pertinent, puis le pattern en gras, puis " : " puis la conclusion. PAS de fleche. UNE phrase max par bullet. Court et percutant.
     - RIEN d'autre. Pas de paragraphe supplementaire, pas d'intro, pas de conclusion, pas de disclaimer, pas de signature.
-    - Le pourcentage est toujours absurdement precis. Il apparait EN DERNIER, en gras.
+    - Le pourcentage est toujours absurdement precis. Il apparait juste sous le titre, en italique.
     - Les neurodivergences dans le titre sont separees par " + " si plusieurs.
   PROMPT
 
