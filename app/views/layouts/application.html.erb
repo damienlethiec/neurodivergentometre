@@ -19,10 +19,13 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="bg-gray-50 min-h-screen flex items-center justify-center p-4 dark:bg-gray-900">
-    <div class="w-full max-w-md">
+  <body class="animated-bg min-h-screen flex items-center justify-center p-4">
+    <div class="floating-shapes" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="w-full max-w-md relative z-10">
       <% if flash[:alert] %>
-        <div class="mb-4 border-l-4 border-red-400 bg-red-50 p-4 dark:border-red-500 dark:bg-red-500/10">
+        <div class="mb-4 border-l-4 border-red-400 bg-red-50/90 backdrop-blur-sm p-4 rounded-r-lg dark:border-red-500 dark:bg-red-500/10">
           <p class="text-sm text-red-700 dark:text-red-300"><%= flash[:alert] %></p>
         </div>
       <% end %>
