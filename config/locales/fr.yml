@@ -59,6 +59,7 @@ fr:
 
   errors:
     photo_blank: "Veuillez sélectionner une photo."
+    photo_too_large: "Photo trop volumineuse (10 Mo maximum)."
     message_blank: "Veuillez saisir un message."
     quiz_blank: "Veuillez répondre au questionnaire."
     timeout: "Le Dr. Neurovibes est débordé. Réessayez dans quelques instants."
