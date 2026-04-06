@@ -9,6 +9,8 @@ RSpec.describe "Analyses" do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('type="file"')
+      expect(response.body).to include("patients diagnostiques")
+      expect(response.body).to include("Cabinet du Dr. Neurovibes")
     end
   end
 
