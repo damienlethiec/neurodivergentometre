@@ -1,6 +1,6 @@
 class AnalysesController < ApplicationController
   rate_limit to: 5, within: 1.minute, only: :create
-  before_action :set_quiz_questions, only: [:new, :create]
+  before_action :set_quiz_questions, only: [ :new, :create ]
 
   def new
   end

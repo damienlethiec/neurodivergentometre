@@ -1,5 +1,6 @@
 class AnalyzeQuiz
   include Interactor
+  include LlmDiagnosis
 
   SYSTEM_PROMPT = <<~PROMPT
     Tu es le Dr. Neurovibes, expert en diagnostic de neurodivergence par questionnaire. On a pose 5 questions au patient. Tu analyses ses reponses avec un aplomb total.
@@ -33,25 +34,11 @@ class AnalyzeQuiz
   end
 
   def call
-    if context.answers.blank?
-      context.fail!(error: I18n.t("errors.quiz_blank"))
-    end
-
+    context.fail!(error: I18n.t("errors.quiz_blank")) if context.answers.blank?
     formatted = context.answers.map { |id, answer|
       q = I18n.t("quiz_questions.#{id}")
       "Q: #{q[:text]}\nR: #{answer}"
     }.join("\n\n")
-
-    chat = RubyLLM.chat
-    chat.with_instructions(SYSTEM_PROMPT)
-    response = chat.ask(formatted)
-    context.diagnosis = response.content
-  rescue Interactor::Failure
-    raise
-  rescue Faraday::TimeoutError
-    context.fail!(error: I18n.t("errors.timeout"))
-  rescue StandardError => e
-    Rails.logger.error("AnalyzeQuiz error: #{e.class} - #{e.message}")
-    context.fail!(error: I18n.t("errors.generic"))
+    diagnose(formatted)
   end
 end

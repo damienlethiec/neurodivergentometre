@@ -1,5 +1,6 @@
 class AnalyzePhoto
   include Interactor
+  include LlmDiagnosis
 
   SUPPORTED_TYPES = %w[image/jpeg image/png image/gif image/webp].freeze
 
@@ -30,23 +31,9 @@ class AnalyzePhoto
   PROMPT
 
   def call
-    if context.photo.blank?
-      context.fail!(error: I18n.t("errors.photo_blank"))
-    end
-
+    context.fail!(error: I18n.t("errors.photo_blank")) if context.photo.blank?
     image_path = prepare_image(context.photo)
-
-    chat = RubyLLM.chat
-    chat.with_instructions(SYSTEM_PROMPT)
-    response = chat.ask("Analyse cette photo.", with: image_path)
-    context.diagnosis = response.content
-  rescue Interactor::Failure
-    raise
-  rescue Faraday::TimeoutError
-    context.fail!(error: I18n.t("errors.timeout"))
-  rescue StandardError => e
-    Rails.logger.error("AnalyzePhoto error: #{e.class} - #{e.message}")
-    context.fail!(error: I18n.t("errors.generic"))
+    diagnose("Analyse cette photo.", with: image_path)
   end
 
   private

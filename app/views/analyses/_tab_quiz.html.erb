@@ -4,7 +4,7 @@
     <input type="hidden" name="mode" value="quiz">
 
     <% @quiz_questions.each_with_index do |q, i| %>
-      <div class="quiz-step" data-quiz-target="step" data-index="<%= i %>" <%= "style=display:none".html_safe unless i == 0 %>>
+      <div class="quiz-step" data-quiz-target="step" data-index="<%= i %>" <% unless i == 0 %>style="display:none"<% end %>>
         <p class="text-gray-400 text-xs mb-2"><%= t('quiz.progress', current: i + 1, total: @quiz_questions.length) %></p>
         <p class="text-gray-200 text-sm font-medium mb-4"><%= q[:text] %></p>
         <div class="flex flex-col gap-2">
@@ -23,15 +23,6 @@
   <% end %>
 
   <div style="display: none;" data-quiz-target="loading" data-controller="loading" data-loading-messages-value="<%= loading_messages_json %>">
-    <div class="flex flex-col items-center gap-4">
-      <div class="loading-brain" data-loading-target="emoji">🧠</div>
-      <div class="loading-dots">
-        <span></span><span></span><span></span>
-      </div>
-      <p class="text-sm text-gray-400 loading-message" data-loading-target="message"><%= t('loading_messages').first %></p>
-      <div class="loading-progress-bar">
-        <div class="loading-progress-fill"></div>
-      </div>
-    </div>
+    <%= render "loading" %>
   </div>
 </div>

@@ -8,11 +8,11 @@ module ApplicationHelper
   end
 
   def random_patient_count
-    rand(100_000..999_999).to_s.gsub(/(\d)(?=(\d{3})+$)/, '\1 ')
+    number_with_delimiter(rand(100_000..999_999), delimiter: " ")
   end
 
   def loading_messages_json
-    I18n.t("loading_messages").to_json
+    @loading_messages_json ||= I18n.t("loading_messages").to_json
   end
 
   def render_markdown(text)

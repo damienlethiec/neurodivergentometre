@@ -15,6 +15,8 @@ export default class extends Controller {
   disconnect() {
     clearInterval(this.messageInterval)
     clearInterval(this.emojiInterval)
+    if (this.fadeTimeout) clearTimeout(this.fadeTimeout)
+    if (this.fadeInTimeout) clearTimeout(this.fadeInTimeout)
   }
 
   startAnimation() {
@@ -27,13 +29,13 @@ export default class extends Controller {
     const target = this.messageTarget
     target.classList.add("loading-fade-out")
 
-    setTimeout(() => {
+    this.fadeTimeout = setTimeout(() => {
       this.index = (this.index + 1) % this.messages.length
       target.textContent = this.messages[this.index]
       target.classList.remove("loading-fade-out")
       target.classList.add("loading-fade-in")
 
-      setTimeout(() => target.classList.remove("loading-fade-in"), 300)
+      this.fadeInTimeout = setTimeout(() => target.classList.remove("loading-fade-in"), 300)
     }, 300)
   }
 

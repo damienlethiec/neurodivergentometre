@@ -22,7 +22,9 @@ export default class extends Controller {
 
     try {
       const img = new Image()
+      const objectUrl = URL.createObjectURL(file)
       img.onload = () => {
+        URL.revokeObjectURL(objectUrl)
         const { width, height } = this.dimensions(img.width, img.height)
         const canvas = document.createElement("canvas")
         canvas.width = width
@@ -41,8 +43,11 @@ export default class extends Controller {
           this.formTarget.requestSubmit()
         }, "image/jpeg", QUALITY)
       }
-      img.onerror = () => this.formTarget.requestSubmit()
-      img.src = URL.createObjectURL(file)
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl)
+        this.formTarget.requestSubmit()
+      }
+      img.src = objectUrl
     } catch {
       this.formTarget.requestSubmit()
     }

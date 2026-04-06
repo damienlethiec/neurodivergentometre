@@ -1,5 +1,6 @@
 class AnalyzeMessage
   include Interactor
+  include LlmDiagnosis
 
   SYSTEM_PROMPT = <<~PROMPT
     Tu es le Dr. Neurovibes, expert en diagnostic de neurodivergence par analyse textuelle. Tu analyses le style d'ecriture d'un message et tu poses un diagnostic avec un aplomb total.
@@ -25,20 +26,7 @@ class AnalyzeMessage
   PROMPT
 
   def call
-    if context.message.blank?
-      context.fail!(error: I18n.t("errors.message_blank"))
-    end
-
-    chat = RubyLLM.chat
-    chat.with_instructions(SYSTEM_PROMPT)
-    response = chat.ask(context.message)
-    context.diagnosis = response.content
-  rescue Interactor::Failure
-    raise
-  rescue Faraday::TimeoutError
-    context.fail!(error: I18n.t("errors.timeout"))
-  rescue StandardError => e
-    Rails.logger.error("AnalyzeMessage error: #{e.class} - #{e.message}")
-    context.fail!(error: I18n.t("errors.generic"))
+    context.fail!(error: I18n.t("errors.message_blank")) if context.message.blank?
+    diagnose(context.message)
   end
 end

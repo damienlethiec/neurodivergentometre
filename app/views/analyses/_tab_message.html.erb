@@ -11,15 +11,6 @@
   <% end %>
 
   <div style="display: none;" data-submit-loading-target="loading" data-controller="loading" data-loading-messages-value="<%= loading_messages_json %>">
-    <div class="flex flex-col items-center gap-4">
-      <div class="loading-brain" data-loading-target="emoji">🧠</div>
-      <div class="loading-dots">
-        <span></span><span></span><span></span>
-      </div>
-      <p class="text-sm text-gray-400 loading-message" data-loading-target="message"><%= t('loading_messages').first %></p>
-      <div class="loading-progress-bar">
-        <div class="loading-progress-fill"></div>
-      </div>
-    </div>
+    <%= render "loading" %>
   </div>
 </div>
