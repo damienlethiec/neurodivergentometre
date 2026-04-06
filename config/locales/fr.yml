@@ -1,0 +1,154 @@
+fr:
+  app_name: "Neurodivergentomètre"
+  cabinet: "Cabinet du Dr. Neurovibes"
+  patients_count: "%{count} patients diagnostiqués"
+  scan_another: "Scanner un autre patient"
+  photo_alt: "Photo analysée"
+  hyperfocus_message: "Le Dr. Neurovibes note que vous revenez souvent. Hyperfocus sur cette app détecté."
+
+  tabs:
+    photo: "📸 Photo"
+    message: "💬 Message"
+    quiz: "🧩 Quiz"
+
+  photo:
+    scan: "Scanner un patient"
+    loading: "Calibrage du neurodivergentomètre..."
+
+  message:
+    placeholder: "Collez un message, un email, un texte que vous avez écrit..."
+    submit: "Analyser le message"
+
+  quiz:
+    progress: "Question %{current}/%{total}"
+
+  disclaimers:
+    - "*Précision scientifique de 0%. Aucun neurone n'a été maltraité."
+    - "*Approuvé par 0 médecins sur 0."
+    - "*Le Dr. Neurovibes a obtenu son diplôme sur Wish."
+    - "*Remboursé si votre neurodivergence disparaît après consultation."
+    - "*Étude réalisée sur un échantillon de 1 personne (le développeur)."
+    - "*Aucune IA n'a été blessée durant cette analyse. Juste un peu confuse."
+    - "*Ce diagnostic a autant de valeur qu'un horoscope. Peut-être moins."
+
+  subtitles:
+    - "Spécialiste en neurodivergence faciale"
+    - "Diplômé en phrénologie numérique"
+    - "Neurologue auto-proclamé depuis 2024"
+    - "Chercheur en vibes cérébrales"
+    - "Expert en diagnostic au doigt mouillé"
+
+  loading_messages:
+    - "Calibrage du neurodivergentomètre..."
+    - "Scan des ondes cérébrales en cours..."
+    - "Détection de traces de TDAH..."
+    - "Analyse du spectre autistique..."
+    - "Consultation du DSM-42..."
+    - "Recherche de hyperfocus résiduel..."
+    - "Mesure du taux de dopamine oculaire..."
+    - "Évaluation de la résistance au small talk..."
+    - "Comptage des onglets ouverts mentalement..."
+    - "Vérification du syndrome de l'imposteur..."
+    - "Calcul du ratio café/productivité..."
+    - "Scan des pensées en arborescence..."
+    - "Détection de sensibilité aux étiquettes de vêtements..."
+    - "Analyse de la capacité à rester assis en réunion..."
+
+  errors:
+    photo_blank: "Veuillez sélectionner une photo."
+    message_blank: "Veuillez saisir un message."
+    quiz_blank: "Veuillez répondre au questionnaire."
+    timeout: "Le Dr. Neurovibes est débordé. Réessayez dans quelques instants."
+    generic: "Erreur lors de l'analyse. Veuillez réessayer."
+
+  quiz_questions:
+    q1:
+      text: "Il est 23h, vous avez dit « encore 5 minutes » il y a :"
+      choices:
+        - "5 minutes, je suis fiable"
+        - "45 minutes, oups"
+        - "3 heures, et j'ai aussi appris le coréen entre-temps"
+    q2:
+      text: "Vous cherchez vos clés. Elles sont :"
+      choices:
+        - "À leur place habituelle"
+        - "Au frigo, à côté du beurre"
+        - "Dans ma main, je les cherche depuis 10 minutes"
+    q3:
+      text: "Quelqu'un porte un pull dont l'étiquette dépasse :"
+      choices:
+        - "Je ne remarque pas"
+        - "Je le vois mais je me retiens"
+        - "Je dois physiquement quitter la pièce ou la rentrer"
+    q4:
+      text: "On vous demande « ça va ? » au bureau :"
+      choices:
+        - "Oui, et vous ?"
+        - "Je lance un monologue de 20 minutes sur mon weekend"
+        - "Je panique parce que je ne sais pas quel niveau de détail est socialement acceptable"
+    q5:
+      text: "Votre historique YouTube à 3h du matin :"
+      choices:
+        - "Je dors à 3h du matin"
+        - "Un documentaire sur les pieuvres → la physique quantique → le banana bread"
+        - "47 onglets ouverts, je ne sais plus par lequel j'ai commencé"
+    q6:
+      text: "Le bruit d'un collègue qui mange une pomme :"
+      choices:
+        - "Je ne l'entends pas"
+        - "C'est un peu agaçant"
+        - "Je rédige mentalement sa lettre de licenciement"
+    q7:
+      text: "On vous explique un truc simple. Vous :"
+      choices:
+        - "Comprenez du premier coup"
+        - "Posez 47 questions parce que « oui mais si on inverse le postulat ? »"
+        - "Avez déjà décroché parce qu'un mot vous a fait penser à autre chose"
+    q8:
+      text: "Vous devez remplir un formulaire administratif :"
+      choices:
+        - "Je le fais en 10 minutes"
+        - "Je le repousse 3 semaines puis le fais en mode panique à 23h59"
+        - "J'ai réorganisé tout mon bureau, fait 2 lessives et appris le tricot avant de l'ouvrir"
+    q9:
+      text: "Votre ami annule le resto au dernier moment :"
+      choices:
+        - "Pas grave, on replanifie"
+        - "Soulagement inavouable de rester en pyjama"
+        - "Effondrement car j'avais répété la conversation dans ma tête depuis 2 jours"
+    q10:
+      text: "Vous commencez un nouveau hobby :"
+      choices:
+        - "J'y vais doucement"
+        - "J'achète tout le matériel pro et 3 formations en ligne en 24h"
+        - "J'en deviens expert en 72h, puis j'oublie que ça existe"
+    q11:
+      text: "En réunion depuis 15 minutes, vous avez :"
+      choices:
+        - "Pris des notes structurées"
+        - "Dessiné un château dans la marge en écoutant d'une oreille"
+        - "Résolu mentalement un problème qui n'a aucun rapport avec le sujet"
+    q12:
+      text: "Quelqu'un vous coupe la parole :"
+      choices:
+        - "Je reprends après, pas de souci"
+        - "La pensée a disparu à jamais, comme si elle n'avait jamais existé"
+        - "Je garde 4 fils de pensée en parallèle en attendant mon tour"
+    q13:
+      text: "Votre liste de tâches ressemble à :"
+      choices:
+        - "3 items, tous cochés en fin de journée"
+        - "J'en ai 4 différentes sur 3 apps, aucune à jour"
+        - "La liste de tâches EST devenue ma tâche principale"
+    q14:
+      text: "Quelqu'un touche vos affaires sans demander :"
+      choices:
+        - "Ça ne me dérange pas"
+        - "Léger malaise intérieur"
+        - "Alerte rouge, je dois tout remettre exactement comme c'était"
+    q15:
+      text: "Vous devez choisir un resto avec des amis :"
+      choices:
+        - "Le premier qui plaît à tout le monde"
+        - "J'analyse les avis, le menu, la distance et la luminosité de la salle"
+        - "Paralysie décisionnelle totale, on commande une pizza"

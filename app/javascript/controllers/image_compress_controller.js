@@ -14,28 +14,38 @@ export default class extends Controller {
     this.uploadFormTarget.style.display = "none"
     this.loadingScreenTarget.style.display = "block"
 
-    if (!file.type.startsWith("image/") || file.size < 500_000) {
+    const COMPRESSIBLE = ["image/jpeg", "image/png", "image/webp"]
+    if (!COMPRESSIBLE.includes(file.type) || file.size < 500_000) {
       this.formTarget.requestSubmit()
       return
     }
 
-    const img = new Image()
-    img.onload = () => {
-      const { width, height } = this.dimensions(img.width, img.height)
-      const canvas = document.createElement("canvas")
-      canvas.width = width
-      canvas.height = height
-      canvas.getContext("2d").drawImage(img, 0, 0, width, height)
+    try {
+      const img = new Image()
+      img.onload = () => {
+        const { width, height } = this.dimensions(img.width, img.height)
+        const canvas = document.createElement("canvas")
+        canvas.width = width
+        canvas.height = height
+        canvas.getContext("2d").drawImage(img, 0, 0, width, height)
 
-      canvas.toBlob((blob) => {
-        const compressed = new File([blob], file.name, { type: "image/jpeg" })
-        const dataTransfer = new DataTransfer()
-        dataTransfer.items.add(compressed)
-        this.inputTarget.files = dataTransfer.files
-        this.formTarget.requestSubmit()
-      }, "image/jpeg", QUALITY)
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            this.formTarget.requestSubmit()
+            return
+          }
+          const compressed = new File([blob], file.name, { type: "image/jpeg" })
+          const dataTransfer = new DataTransfer()
+          dataTransfer.items.add(compressed)
+          this.inputTarget.files = dataTransfer.files
+          this.formTarget.requestSubmit()
+        }, "image/jpeg", QUALITY)
+      }
+      img.onerror = () => this.formTarget.requestSubmit()
+      img.src = URL.createObjectURL(file)
+    } catch {
+      this.formTarget.requestSubmit()
     }
-    img.src = URL.createObjectURL(file)
   }
 
   dimensions(w, h) {

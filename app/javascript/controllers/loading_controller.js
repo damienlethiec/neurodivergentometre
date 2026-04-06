@@ -1,27 +1,12 @@
 import { Controller } from "@hotwired/stimulus"
 
-const MESSAGES = [
-  "Calibrage du neurodivergentometre...",
-  "Scan des ondes cerebrales en cours...",
-  "Detection de traces de TDAH...",
-  "Analyse du spectre autistique...",
-  "Consultation du DSM-42...",
-  "Recherche de hyperfocus residuel...",
-  "Mesure du taux de dopamine oculaire...",
-  "Evaluation de la resistance au small talk...",
-  "Comptage des onglets ouverts mentalement...",
-  "Verification du syndrome de l'imposteur...",
-  "Calcul du ratio cafe/productivite...",
-  "Scan des pensees en arborescence...",
-  "Detection de sensibilite aux etiquettes de vetements...",
-  "Analyse de la capacite a rester assis en reunion..."
-]
-
 export default class extends Controller {
   static targets = ["message", "progress", "emoji"]
+  static values = { messages: Array }
 
   connect() {
     this.index = 0
+    this.messages = this.messagesValue.length > 0 ? this.messagesValue : ["Chargement..."]
     this.emojis = ["🧠", "🔬", "⚡", "🌀", "💊", "🎯", "🧩", "🔍"]
     this.emojiIndex = 0
     this.startAnimation()
@@ -43,8 +28,8 @@ export default class extends Controller {
     target.classList.add("loading-fade-out")
 
     setTimeout(() => {
-      this.index = (this.index + 1) % MESSAGES.length
-      target.textContent = MESSAGES[this.index]
+      this.index = (this.index + 1) % this.messages.length
+      target.textContent = this.messages[this.index]
       target.classList.remove("loading-fade-out")
       target.classList.add("loading-fade-in")
 

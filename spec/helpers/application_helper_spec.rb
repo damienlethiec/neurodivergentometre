@@ -3,35 +3,17 @@ require "rails_helper"
 RSpec.describe ApplicationHelper do
   describe "#random_disclaimer" do
     it "returns a string from the disclaimers pool" do
-      disclaimers = [
-        "*Precision scientifique de 0%. Aucun neurone n'a ete maltraite.",
-        "*Approuve par 0 medecins sur 0.",
-        "*Le Dr. Neurovibes a obtenu son diplome sur Wish.",
-        "*Rembourse si votre neurodivergence disparait apres consultation.",
-        "*Etude realisee sur un echantillon de 1 personne (le developpeur).",
-        "*Aucune IA n'a ete blessee durant cette analyse. Juste un peu confuse.",
-        "*Ce diagnostic a autant de valeur qu'un horoscope. Peut-etre moins."
-      ]
-
       result = helper.random_disclaimer
 
-      expect(disclaimers).to include(result)
+      expect(I18n.t("disclaimers")).to include(result)
     end
   end
 
   describe "#random_subtitle" do
     it "returns a string from the subtitles pool" do
-      subtitles = [
-        "Specialiste en neurodivergence faciale",
-        "Diplomate en phrenologie numerique",
-        "Neurologue auto-proclame depuis 2024",
-        "Chercheur en vibes cerebrales",
-        "Expert en diagnostic au doigt mouille"
-      ]
-
       result = helper.random_subtitle
 
-      expect(subtitles).to include(result)
+      expect(I18n.t("subtitles")).to include(result)
     end
   end
 
@@ -40,6 +22,15 @@ RSpec.describe ApplicationHelper do
       result = helper.random_patient_count
 
       expect(result).to match(/\A\d{3}\s\d{3}\z/)
+    end
+  end
+
+  describe "#loading_messages_json" do
+    it "returns a JSON array of loading messages" do
+      result = JSON.parse(helper.loading_messages_json)
+
+      expect(result).to be_an(Array)
+      expect(result).to eq(I18n.t("loading_messages"))
     end
   end
 

@@ -1,0 +1,37 @@
+<div data-controller="quiz">
+  <%= form_with url: analyses_path, method: :post,
+      data: { turbo_frame: "analysis", quiz_target: "form" } do %>
+    <input type="hidden" name="mode" value="quiz">
+
+    <% @quiz_questions.each_with_index do |q, i| %>
+      <div class="quiz-step" data-quiz-target="step" data-index="<%= i %>" <%= "style=display:none".html_safe unless i == 0 %>>
+        <p class="text-gray-400 text-xs mb-2"><%= t('quiz.progress', current: i + 1, total: @quiz_questions.length) %></p>
+        <p class="text-gray-200 text-sm font-medium mb-4"><%= q[:text] %></p>
+        <div class="flex flex-col gap-2">
+          <% q[:choices].each do |choice| %>
+            <button type="button"
+                    class="quiz-choice text-left text-sm px-4 py-3 rounded-xl border border-white/10 text-gray-300 hover:border-indigo-500 hover:text-white transition-all"
+                    data-action="click->quiz#choose"
+                    data-quiz-id-param="<%= q[:id] %>"
+                    data-quiz-value-param="<%= choice %>">
+              <%= choice %>
+            </button>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+
+  <div style="display: none;" data-quiz-target="loading" data-controller="loading" data-loading-messages-value="<%= loading_messages_json %>">
+    <div class="flex flex-col items-center gap-4">
+      <div class="loading-brain" data-loading-target="emoji">🧠</div>
+      <div class="loading-dots">
+        <span></span><span></span><span></span>
+      </div>
+      <p class="text-sm text-gray-400 loading-message" data-loading-target="message"><%= t('loading_messages').first %></p>
+      <div class="loading-progress-bar">
+        <div class="loading-progress-fill"></div>
+      </div>
+    </div>
+  </div>
+</div>

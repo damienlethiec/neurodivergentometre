@@ -1,14 +1,14 @@
 <div class="text-center fade-in-up">
   <div class="mb-6">
-    <h1 class="gradient-text text-4xl font-extrabold tracking-tight mb-3">Neurodivergentometre</h1>
-    <p class="text-gray-400 text-sm tracking-wide">Cabinet du Dr. Neurovibes</p>
+    <h1 class="gradient-text text-4xl font-extrabold tracking-tight mb-3"><%= t('app_name') %></h1>
+    <p class="text-gray-400 text-sm tracking-wide"><%= t('cabinet') %></p>
   </div>
 
   <%= turbo_frame_tag :analysis do %>
     <div class="glass-card p-6 rounded-2xl mb-6 result-appear" data-controller="visit-counter">
       <% if @photo_data_url %>
         <div class="flex justify-center mb-5">
-          <%= image_tag @photo_data_url, class: "max-h-72 rounded-xl shadow-lg ring-1 ring-white/10", alt: "Photo analysee" %>
+          <%= image_tag @photo_data_url, class: "max-h-72 rounded-xl shadow-lg ring-1 ring-white/10", alt: t('photo_alt') %>
         </div>
       <% end %>
       <div class="text-left result-card">
@@ -16,7 +16,7 @@
       </div>
 
       <p class="text-indigo-400/70 text-xs mt-4 hidden" data-visit-counter-target="message">
-        Le Dr. Neurovibes note que vous revenez souvent. Hyperfocus sur cette app detecte.
+        <%= t('hyperfocus_message') %>
       </p>
     </div>
 
@@ -25,7 +25,7 @@
           data: { turbo_frame: "analysis" },
           class: "cta-button inline-flex" do %>
         <span class="cta-icon">🔄</span>
-        Scanner un autre patient
+        <%= t('scan_another') %>
       <% end %>
     </div>
   <% end %>

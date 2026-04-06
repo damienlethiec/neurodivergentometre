@@ -2,21 +2,31 @@ class AnalysesController < ApplicationController
   rate_limit to: 5, within: 1.minute, only: :create
 
   def new
+    @quiz_questions = AnalyzeQuiz.random_questions
   end
 
   def create
-    if params[:photo].blank?
-      @error = "Veuillez selectionner une photo."
-      return render :new, status: :unprocessable_entity
+    result = case params[:mode]
+    when "message"
+      AnalyzeMessage.call(message: params[:message])
+    when "quiz"
+      allowed_keys = (1..15).map { |i| "q#{i}" }
+      AnalyzeQuiz.call(answers: params[:answers]&.permit(*allowed_keys)&.to_h || {})
+    else
+      if params[:photo].blank?
+        @error = I18n.t("errors.photo_blank")
+        @quiz_questions = AnalyzeQuiz.random_questions
+        return render :new, status: :unprocessable_entity
+      end
+      @photo_data_url = photo_to_data_url(params[:photo])
+      AnalyzePhoto.call(photo: params[:photo])
     end
-
-    @photo_data_url = photo_to_data_url(params[:photo])
-    result = AnalyzePhoto.call(photo: params[:photo])
 
     if result.success?
       @diagnosis = result.diagnosis
     else
       @error = result.error
+      @quiz_questions = AnalyzeQuiz.random_questions
       render :new, status: :unprocessable_entity
     end
   end

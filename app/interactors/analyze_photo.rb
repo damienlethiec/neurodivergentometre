@@ -31,7 +31,7 @@ class AnalyzePhoto
 
   def call
     if context.photo.blank?
-      context.fail!(error: "Veuillez selectionner une photo.")
+      context.fail!(error: I18n.t("errors.photo_blank"))
     end
 
     image_path = prepare_image(context.photo)
@@ -43,10 +43,10 @@ class AnalyzePhoto
   rescue Interactor::Failure
     raise
   rescue Faraday::TimeoutError
-    context.fail!(error: "Le Dr. Neurovibes est deborde. Reessayez dans quelques instants.")
+    context.fail!(error: I18n.t("errors.timeout"))
   rescue StandardError => e
     Rails.logger.error("AnalyzePhoto error: #{e.class} - #{e.message}")
-    context.fail!(error: "Erreur lors de l'analyse. Veuillez reessayer.")
+    context.fail!(error: I18n.t("errors.generic"))
   end
 
   private

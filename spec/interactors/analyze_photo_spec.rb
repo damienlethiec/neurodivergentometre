@@ -52,7 +52,7 @@ RSpec.describe AnalyzePhoto do
 
     it "fails with an error message" do
       expect(result).to be_failure
-      expect(result.error).to eq("Veuillez selectionner une photo.")
+      expect(result.error).to eq(I18n.t("errors.photo_blank"))
     end
   end
 
@@ -63,7 +63,7 @@ RSpec.describe AnalyzePhoto do
 
     it "fails with an error message" do
       expect(result).to be_failure
-      expect(result.error).to eq("Erreur lors de l'analyse. Veuillez reessayer.")
+      expect(result.error).to eq(I18n.t("errors.generic"))
     end
   end
 
@@ -74,7 +74,7 @@ RSpec.describe AnalyzePhoto do
 
     it "fails with a timeout-specific error message" do
       expect(result).to be_failure
-      expect(result.error).to eq("Le Dr. Neurovibes est deborde. Reessayez dans quelques instants.")
+      expect(result.error).to eq(I18n.t("errors.timeout"))
     end
   end
 end

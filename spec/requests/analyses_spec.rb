@@ -9,8 +9,8 @@ RSpec.describe "Analyses" do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('type="file"')
-      expect(response.body).to include("patients diagnostiques")
-      expect(response.body).to include("Cabinet du Dr. Neurovibes")
+      expect(response.body).to include(I18n.t("patients_count", count: ""))
+      expect(response.body).to include(I18n.t("cabinet"))
     end
   end
 
@@ -49,7 +49,7 @@ RSpec.describe "Analyses" do
         make_request
 
         expect(response).to have_http_status(:unprocessable_entity)
-        expect(response.body).to include("Veuillez selectionner une photo")
+        expect(response.body).to include(I18n.t("errors.photo_blank"))
       end
     end
 
@@ -69,7 +69,7 @@ RSpec.describe "Analyses" do
 
     context "when the interactor fails" do
       let(:params) { { photo: photo } }
-      let(:interactor_result) { double(success?: false, error: "Erreur lors de l'analyse") }
+      let(:interactor_result) { double(success?: false, error: I18n.t("errors.generic")) }
 
       before do
         allow(AnalyzePhoto).to receive(:call).and_return(interactor_result)
@@ -81,6 +81,38 @@ RSpec.describe "Analyses" do
         expect(response).to have_http_status(:unprocessable_entity)
         expect(response.body).to include("Erreur lors de l")
         expect(response.body).to include("analyse")
+      end
+    end
+
+    context "with mode=message" do
+      let(:params) { { mode: "message", message: "J'ai 47 onglets ouverts" } }
+      let(:interactor_result) { double(success?: true, diagnosis: "## TDAH") }
+
+      before do
+        allow(AnalyzeMessage).to receive(:call).and_return(interactor_result)
+      end
+
+      it "calls AnalyzeMessage and renders the result" do
+        make_request
+
+        expect(response).to have_http_status(:ok)
+        expect(AnalyzeMessage).to have_received(:call).with(message: "J'ai 47 onglets ouverts")
+      end
+    end
+
+    context "with mode=quiz" do
+      let(:params) { { mode: "quiz", answers: { "q1" => "J'ai arrete de compter" } } }
+      let(:interactor_result) { double(success?: true, diagnosis: "## TDAH") }
+
+      before do
+        allow(AnalyzeQuiz).to receive(:call).and_return(interactor_result)
+      end
+
+      it "calls AnalyzeQuiz and renders the result" do
+        make_request
+
+        expect(response).to have_http_status(:ok)
+        expect(AnalyzeQuiz).to have_received(:call).with(answers: { "q1" => "J'ai arrete de compter" })
       end
     end
   end
