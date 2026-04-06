@@ -8,7 +8,7 @@ export default class extends Controller {
     this.show(this.activeValue)
   }
 
-  switch(event) {
+  select(event) {
     this.show(event.currentTarget.dataset.tab)
   }
 

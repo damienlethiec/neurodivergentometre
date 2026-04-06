@@ -11,9 +11,9 @@
       <p class="text-gray-500 text-xs mb-4"><%= t('patients_count', count: random_patient_count) %></p>
 
       <div class="tab-bar">
-        <button type="button" data-tab="photo" data-tabs-target="btn" data-action="click->tabs#switch" class="tab-active"><%= t('tabs.photo') %></button>
-        <button type="button" data-tab="message" data-tabs-target="btn" data-action="click->tabs#switch" class="tab-inactive"><%= t('tabs.message') %></button>
-        <button type="button" data-tab="quiz" data-tabs-target="btn" data-action="click->tabs#switch" class="tab-inactive"><%= t('tabs.quiz') %></button>
+        <button type="button" data-tab="photo" data-tabs-target="btn" data-action="click->tabs#select" class="tab-active"><%= t('tabs.photo') %></button>
+        <button type="button" data-tab="message" data-tabs-target="btn" data-action="click->tabs#select" class="tab-inactive"><%= t('tabs.message') %></button>
+        <button type="button" data-tab="quiz" data-tabs-target="btn" data-action="click->tabs#select" class="tab-inactive"><%= t('tabs.quiz') %></button>
       </div>
 
       <% if @error %>
