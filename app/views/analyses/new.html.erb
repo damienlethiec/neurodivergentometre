@@ -20,20 +20,21 @@
         </div>
       <% end %>
 
-      <div id="upload-form">
+      <div id="upload-form" data-controller="image-compress" data-image-compress-target="uploadForm">
         <%= form_with url: analyses_path, method: :post, multipart: true,
-            data: { turbo_frame: "analysis" } do %>
+            data: { turbo_frame: "analysis", image_compress_target: "form" } do %>
           <label for="photo" class="cta-button">
             <span class="cta-icon">📸</span>
             Scanner un patient
           </label>
           <input type="file" name="photo" id="photo" accept="image/*" capture="environment"
                  class="hidden"
-                 onchange="document.getElementById('upload-form').style.display='none'; document.getElementById('loading-screen').style.display='block'; this.form.requestSubmit()">
+                 data-image-compress-target="input"
+                 data-action="change->image-compress#compress">
         <% end %>
       </div>
 
-      <div id="loading-screen" style="display: none;" data-controller="loading">
+      <div id="loading-screen" style="display: none;" data-controller="loading" data-image-compress-target="loadingScreen">
         <div class="flex flex-col items-center gap-4">
           <div class="loading-brain" data-loading-target="emoji">🧠</div>
           <div class="loading-dots">

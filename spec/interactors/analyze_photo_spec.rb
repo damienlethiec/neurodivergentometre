@@ -66,4 +66,15 @@ RSpec.describe AnalyzePhoto do
       expect(result.error).to eq("Erreur lors de l'analyse. Veuillez reessayer.")
     end
   end
+
+  context "when RubyLLM times out" do
+    before do
+      allow(mock_chat).to receive(:ask).and_raise(Faraday::TimeoutError)
+    end
+
+    it "fails with a timeout-specific error message" do
+      expect(result).to be_failure
+      expect(result.error).to eq("Le Dr. Neurovibes est deborde. Reessayez dans quelques instants.")
+    end
+  end
 end

@@ -1,4 +1,6 @@
 class AnalysesController < ApplicationController
+  rate_limit to: 5, within: 1.minute, only: :create
+
   def new
   end
 

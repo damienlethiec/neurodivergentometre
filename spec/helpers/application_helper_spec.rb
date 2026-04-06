@@ -53,5 +53,12 @@ RSpec.describe ApplicationHelper do
 
       expect(result).to include("<strong>bold</strong>")
     end
+
+    it "strips dangerous HTML tags" do
+      result = helper.render_markdown('<script>alert("xss")</script> hello')
+
+      expect(result).not_to include("<script>")
+      expect(result).to include("hello")
+    end
   end
 end

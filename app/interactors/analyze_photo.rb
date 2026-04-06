@@ -42,6 +42,8 @@ class AnalyzePhoto
     context.diagnosis = response.content
   rescue Interactor::Failure
     raise
+  rescue Faraday::TimeoutError
+    context.fail!(error: "Le Dr. Neurovibes est deborde. Reessayez dans quelques instants.")
   rescue StandardError => e
     Rails.logger.error("AnalyzePhoto error: #{e.class} - #{e.message}")
     context.fail!(error: "Erreur lors de l'analyse. Veuillez reessayer.")

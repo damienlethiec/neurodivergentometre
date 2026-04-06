@@ -34,6 +34,12 @@ RSpec.describe "Analyses" do
         expect(response.body).to include("Diagnostic: Test Result")
         expect(AnalyzePhoto).to have_received(:call).with(photo: an_instance_of(ActionDispatch::Http::UploadedFile))
       end
+
+      it "includes the photo as a base64 data URL" do
+        make_request
+
+        expect(response.body).to include("data:image/jpeg;base64,")
+      end
     end
 
     context "without a photo" do
@@ -44,6 +50,20 @@ RSpec.describe "Analyses" do
 
         expect(response).to have_http_status(:unprocessable_entity)
         expect(response.body).to include("Veuillez selectionner une photo")
+      end
+    end
+
+    context "when rate limited" do
+      let(:params) { { photo: photo } }
+
+      before do
+        allow(AnalyzePhoto).to receive(:call).and_return(interactor_result)
+      end
+
+      it "returns 429 after exceeding the limit" do
+        6.times { post analyses_path, params: params }
+
+        expect(response).to have_http_status(:too_many_requests)
       end
     end
 
