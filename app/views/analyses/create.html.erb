@@ -1,26 +1,26 @@
-<div class="text-center fade-in-up" data-controller="visit-counter">
+<div class="text-center fade-in-up">
   <div class="mb-6">
     <h1 class="gradient-text text-4xl font-extrabold tracking-tight mb-3">Neurodivergentometre</h1>
-    <p class="text-gray-400 text-sm tracking-wide">Resultats du diagnostic</p>
+    <p class="text-gray-400 text-sm tracking-wide">Cabinet du Dr. Neurovibes</p>
   </div>
 
   <%= turbo_frame_tag :analysis do %>
-    <div class="glass-card overflow-hidden rounded-2xl result-appear">
+    <div class="glass-card p-6 rounded-2xl mb-6 result-appear" data-controller="visit-counter">
       <% if @photo_data_url %>
-        <div class="px-5 pt-6 sm:px-8 sm:pt-8 flex justify-center">
+        <div class="flex justify-center mb-5">
           <%= image_tag @photo_data_url, class: "max-h-72 rounded-xl shadow-lg ring-1 ring-white/10", alt: "Photo analysee" %>
         </div>
       <% end %>
-      <div class="px-5 py-6 sm:p-8 text-left result-card">
+      <div class="text-left result-card">
         <%= render_markdown(@diagnosis) %>
       </div>
+
+      <p class="text-indigo-400/70 text-xs mt-4 hidden" data-visit-counter-target="message">
+        Le Dr. Neurovibes note que vous revenez souvent. Hyperfocus sur cette app detecte.
+      </p>
     </div>
 
-    <p class="text-indigo-400/70 text-xs mt-4 hidden" data-visit-counter-target="message">
-      Le Dr. Neurovibes note que vous revenez souvent. Hyperfocus sur cette app detecte.
-    </p>
-
-    <div class="mt-6">
+    <div>
       <%= link_to new_analysis_path,
           data: { turbo_frame: "analysis" },
           class: "cta-button inline-flex" do %>

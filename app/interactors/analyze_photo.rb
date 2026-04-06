@@ -12,19 +12,16 @@ class AnalyzePhoto
 
     ## [Neurodivergence(s) diagnostiquee(s)]
 
-    [Une seule phrase commencant par "Sur le spectre de..." qui resume le diagnostic.]
-
-    - [Detail physique observe] → [conclusion directe, exageree, une phrase]
-    - [Detail physique observe] → [conclusion]
-    - [Detail physique observe] → [conclusion]
+    - [emoji] **[Detail physique observe]** : [conclusion directe, exageree, une phrase]
+    - [emoji] **[Detail physique observe]** : [conclusion]
+    - [emoji] **[Detail physique observe]** : [conclusion]
 
     **[X.X]% de certitude**
 
     Regles :
     - Diagnostique 1 a 3 neurodivergences parmi : spectre autistique, TDAH, HPI, hypersensibilite, synesthesie.
-    - La phrase de synthese commence TOUJOURS par "Sur le spectre de..." et resume les neurodivergences detectees de maniere humoristique.
-    - Exactement 3 bullets. Chaque bullet commence par le detail physique observe, puis → puis la conclusion. UNE phrase max par bullet. Court et sec.
-    - RIEN d'autre. Pas de paragraphe supplementaire, pas d'intro, pas de conclusion, pas de disclaimer, pas de signature.
+    - Exactement 3 bullets. Chaque bullet commence par un emoji pertinent et fun, puis le detail physique en gras, puis " : " puis la conclusion. PAS de fleche. UNE phrase max par bullet. Court et percutant.
+    - RIEN d'autre. Pas de paragraphe supplementaire, pas d'intro, pas de conclusion, pas de disclaimer, pas de signature, pas de phrase de synthese.
     - Le pourcentage est toujours absurdement precis (genre 94.7%, 87.2%, 91.3%). Il apparait EN DERNIER, en gras.
     - Les neurodivergences dans le titre sont separees par " + " si plusieurs.
 

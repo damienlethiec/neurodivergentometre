@@ -5,15 +5,15 @@
     <p class="text-gray-500 text-xs mt-1"><%= random_subtitle %></p>
   </div>
 
-  <div class="glass-card p-8 rounded-2xl mb-6">
-    <div class="text-5xl mb-4 float-animation" data-controller="brain" data-action="click->brain#click">🧠</div>
-    <p class="text-gray-300 text-sm mb-2 leading-relaxed">
-      Soumettez une photo au scanner neurologique<br>
-      du Dr. Neurovibes pour un diagnostic <span class="text-indigo-400 font-semibold">100% fiable*</span>
-    </p>
-    <p class="text-gray-500 text-xs mb-6"><%= random_patient_count %> patients diagnostiques</p>
+  <%= turbo_frame_tag :analysis do %>
+    <div class="glass-card p-8 rounded-2xl mb-6">
+      <div class="text-5xl mb-4 float-animation" data-controller="brain" data-action="click->brain#click">🧠</div>
+      <p class="text-gray-300 text-sm mb-2 leading-relaxed">
+        Soumettez une photo au scanner neurologique<br>
+        du Dr. Neurovibes pour un diagnostic <span class="text-indigo-400 font-semibold">100% fiable*</span>
+      </p>
+      <p class="text-gray-500 text-xs mb-6"><%= random_patient_count %> patients diagnostiques</p>
 
-    <%= turbo_frame_tag :analysis do %>
       <% if @error %>
         <div class="mb-4 border-l-4 border-red-400 bg-red-50/10 backdrop-blur-sm p-4 rounded-r-lg">
           <p class="text-sm text-red-300"><%= @error %></p>
@@ -45,8 +45,8 @@
           </div>
         </div>
       </div>
-    <% end %>
-  </div>
+    </div>
 
-  <p class="text-gray-600 text-xs"><%= random_disclaimer %></p>
+    <p class="text-gray-600 text-xs"><%= random_disclaimer %></p>
+  <% end %>
 </div>

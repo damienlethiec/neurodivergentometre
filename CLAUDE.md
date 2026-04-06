@@ -28,7 +28,7 @@ bundle exec rspec
 ## Linting
 
 ```bash
-bundle exec standardrb --fix
+bundle exec rubocop -a
 ```
 
 ## Architecture
@@ -50,7 +50,7 @@ bundle exec standardrb --fix
 
 - TDD with RSpec (request specs + interactor specs)
 - Business logic in interactors (`interactor` gem)
-- StandardRB for formatting
+- RuboCop (Rails Omakase) for formatting
 - Tailwind UI v4 components from `~/.claude/tailwind-ui/`
 - `turbo_frame_tag` helper (not raw `<turbo-frame>` tags)
 - Conventional commits
