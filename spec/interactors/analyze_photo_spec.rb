@@ -35,7 +35,15 @@ RSpec.describe AnalyzePhoto do
     result
 
     expect(mock_chat).to have_received(:with_instructions).with(
-      a_string_including("neurodivergence").and(including("diagnostic"))
+      a_string_including("Dr. Neurovibes").and(
+        including("Sur le spectre de...")
+      ).and(
+        including("spectre autistique, TDAH, HPI, hypersensibilite, synesthesie")
+      ).and(
+        including("Exactement 3 bullets")
+      ).and(
+        including("EN DERNIER, en gras")
+      )
     )
   end
 
