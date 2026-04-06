@@ -28,5 +28,16 @@
         <%= t('scan_another') %>
       <% end %>
     </div>
+    <div class="mt-3">
+      <button type="button"
+              class="cta-button inline-flex opacity-70 hover:opacity-100"
+              data-controller="share"
+              data-share-title-value="<%= t('app_name') %>"
+              data-share-text-value="<%= t('share.text') %>"
+              data-action="click->share#share">
+        <span class="cta-icon">📤</span>
+        <%= t('share.button') %>
+      </button>
+    </div>
   <% end %>
 </div>
