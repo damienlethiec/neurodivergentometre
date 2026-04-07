@@ -1,11 +1,19 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "Neurodivergentometre" %></title>
+    <title><%= content_for(:title) || "Neurodivergentomètre — Cabinet du Dr. Neurovibes" %></title>
+    <meta name="description" content="Le Dr. Neurovibes analyse votre neurodivergence par photo, message ou quiz. Précision scientifique de 0%.">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Neurodivergentometre">
+    <meta name="application-name" content="Neurodivergentomètre">
     <meta name="mobile-web-app-capable" content="yes">
+
+    <meta property="og:title" content="Neurodivergentomètre">
+    <meta property="og:description" content="Le Dr. Neurovibes analyse votre neurodivergence par photo, message ou quiz. Précision scientifique de 0%.">
+    <meta property="og:image" content="<%= request.base_url %>/og.png">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="<%= request.original_url %>">
+    <meta name="twitter:card" content="summary_large_image">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
