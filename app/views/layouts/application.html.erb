@@ -40,10 +40,10 @@
       <% end %>
       <%= yield %>
     </div>
-    <script>
+    <%= javascript_tag nonce: true do %>
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/service-worker.js");
       }
-    </script>
+    <% end %>
   </body>
 </html>

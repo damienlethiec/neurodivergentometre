@@ -30,3 +30,9 @@
 
 /app/assets/builds/*
 !/app/assets/builds/.keep
+
+# Claude Code local settings
+/.claude/
+
+# Superpowers brainstorm sessions
+/.superpowers/

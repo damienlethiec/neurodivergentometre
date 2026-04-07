@@ -5,8 +5,8 @@
   </div>
 
   <%= turbo_frame_tag :analysis do %>
-    <div class="glass-card rounded-2xl mb-6 result-appear" data-controller="visit-counter">
-      <div class="p-6">
+    <div class="glass-card rounded-2xl mb-6 result-appear" data-controller="visit-counter share" data-share-title-value="<%= t('app_name') %>">
+      <div class="p-6" data-share-target="card">
         <% if @photo_data_url %>
           <div class="flex justify-center mb-5">
             <%= image_tag @photo_data_url, class: "max-h-72 rounded-xl shadow-lg ring-1 ring-white/10", alt: t('photo_alt') %>
@@ -23,9 +23,6 @@
 
       <button type="button"
               class="share-banner"
-              data-controller="share"
-              data-share-title-value="<%= t('app_name') %>"
-              data-share-text-value="<%= @diagnosis %>"
               data-action="click->share#share">
         <span>📤</span>
         <span><%= t('share.button') %></span>
