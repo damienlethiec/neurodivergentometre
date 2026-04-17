@@ -4,7 +4,7 @@ module LlmDiagnosis
   private
 
   def diagnose(prompt_text, with: nil)
-    chat = RubyLLM.chat
+    chat = RubyLLM.chat(provider: :anthropic, assume_model_exists: true)
     chat.with_instructions(self.class::SYSTEM_PROMPT)
     response = with ? chat.ask(prompt_text, with: with) : chat.ask(prompt_text)
     context.diagnosis = response.content
