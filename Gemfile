@@ -61,4 +61,4 @@ gem "rspec-rails", "~> 8.0", groups: [ :development, :test ]
 
 gem "tailwindcss-rails", "~> 4.4"
 
-gem "image_processing", "~> 1.14"
+gem "image_processing", "~> 2.0"
